@@ -14,19 +14,19 @@ Subject: Remove all self-updating features
  delete mode 100644 ASFEnhance/Update/WebRequest.cs
 
 diff --git a/ASFEnhance/ASFEnhance.cs b/ASFEnhance/ASFEnhance.cs
-index d65fcad..60f91f9 100644
+index a54e4ab..bd744fa 100644
 --- a/ASFEnhance/ASFEnhance.cs
 +++ b/ASFEnhance/ASFEnhance.cs
 @@ -12,7 +12,7 @@ using System.Text.Json;
  namespace ASFEnhance;
  
  [Export(typeof(IPlugin))]
--internal sealed class ASFEnhance : IASF, IBotCommand2, IBotFriendRequest, IBotModules, IGitHubPluginUpdates
-+internal sealed class ASFEnhance : IASF, IBotCommand2, IBotFriendRequest, IBotModules
+-internal sealed class ASFEnhance : IASF, IBotCommand, IBotFriendRequest, IBotModules, IGitHubPluginUpdates
++internal sealed class ASFEnhance : IASF, IBotCommand, IBotFriendRequest, IBotModules
  #if IpcEnable
      , IWebInterface
  #endif
-@@ -21,17 +21,12 @@ internal sealed class ASFEnhance : IASF, IBotCommand2, IBotFriendRequest, IBotMo
+@@ -21,17 +21,12 @@ internal sealed class ASFEnhance : IASF, IBotCommand, IBotFriendRequest, IBotMod
  
      public Version Version => MyVersion;
  
@@ -44,17 +44,17 @@ index d65fcad..60f91f9 100644
      private Timer? ClaimItemTimer;
  
      /// <summary>
-@@ -209,11 +204,6 @@ internal sealed class ASFEnhance : IASF, IBotCommand2, IBotFriendRequest, IBotMo
-                 "ASFE" when access >= EAccess.FamilySharing =>
+@@ -209,11 +204,6 @@ internal sealed class ASFEnhance : IASF, IBotCommand, IBotFriendRequest, IBotMod
+                 "ASFE" when access >= EBotUserAccess.FamilySharing =>
                      Task.FromResult(PluginInfo),
  
 -                //Update
 -                "PLUGINLIST" or
--                "PL" when access >= EAccess.Operator =>
+-                "PL" when access >= EBotUserAccess.Operator =>
 -                    Task.FromResult(Update.Command.ResponsePluginList()),
 -
                  //Event
-                 "DL2" when access >= EAccess.Operator =>
+                 "DL2" when access >= EBotUserAccess.Operator =>
                      Event.Command.ResponseDL2(bot, null),
 diff --git a/ASFEnhance/Data/PluginUpdateResponse.cs b/ASFEnhance/Data/PluginUpdateResponse.cs
 deleted file mode 100644

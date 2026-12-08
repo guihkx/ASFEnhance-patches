@@ -4,25 +4,25 @@ Date: Thu, 26 Oct 2023 22:37:19 -0300
 Subject: Remove statistics and EULA
 
 ---
- ASFEnhance/ASFEnhance.cs                      | 88 +++++--------------
+ ASFEnhance/ASFEnhance.cs                      | 80 +++++--------------
  ASFEnhance/Data/Plugin/PluginConfig.cs        | 10 ---
- ASFEnhance/IPC/Controllers/CartController.cs  | 45 ----------
+ ASFEnhance/IPC/Controllers/CartController.cs  | 45 -----------
  .../IPC/Controllers/CuratorController.cs      | 15 ----
  .../IPC/Controllers/ProfileController.cs      |  5 --
  .../IPC/Controllers/PurchaseController.cs     | 25 ------
  .../IPC/Controllers/RecommendController.cs    | 10 ---
  .../IPC/Controllers/WalletController.cs       |  5 --
  .../IPC/Controllers/WishlistController.cs     | 30 -------
- ASFEnhance/Localization/Langs.en-US.resx      |  9 --
- ASFEnhance/Other/Command.cs                   |  9 --
- ASFEnhance/Utils.cs                           | 27 ------
- 12 files changed, 20 insertions(+), 258 deletions(-)
+ ASFEnhance/Localization/Langs.en-US.resx      |  9 ---
+ ASFEnhance/Other/Command.cs                   |  9 ---
+ ASFEnhance/Utils.cs                           | 27 -------
+ 12 files changed, 20 insertions(+), 250 deletions(-)
 
 diff --git a/ASFEnhance/ASFEnhance.cs b/ASFEnhance/ASFEnhance.cs
-index 60f91f9..8dfb239 100644
+index bd744fa..75dd117 100644
 --- a/ASFEnhance/ASFEnhance.cs
 +++ b/ASFEnhance/ASFEnhance.cs
-@@ -99,14 +99,6 @@ internal sealed class ASFEnhance : IASF, IBotCommand2, IBotFriendRequest, IBotMo
+@@ -99,14 +99,6 @@ internal sealed class ASFEnhance : IASF, IBotCommand, IBotFriendRequest, IBotMod
              warnings.AppendLine(Static.Line);
          }
  
@@ -37,7 +37,7 @@ index 60f91f9..8dfb239 100644
          if (warnings.Length > 1)
          {
              ASFLogger.LogGenericWarning(warnings.ToString());
-@@ -123,12 +115,6 @@ internal sealed class ASFEnhance : IASF, IBotCommand2, IBotFriendRequest, IBotMo
+@@ -123,12 +115,6 @@ internal sealed class ASFEnhance : IASF, IBotCommand, IBotFriendRequest, IBotMod
              Config.Address = null;
          }
  
@@ -50,148 +50,139 @@ index 60f91f9..8dfb239 100644
          //禁用命令
          if (Config.DisabledCmds != null)
          {
-@@ -368,12 +354,12 @@ internal sealed class ASFEnhance : IASF, IBotCommand2, IBotFriendRequest, IBotMo
+@@ -367,12 +353,12 @@ internal sealed class ASFEnhance : IASF, IBotCommand, IBotFriendRequest, IBotMod
  
                  //Curator
                  "CURATORLIST" or
--                "CL" when Config.EULA && access >= EAccess.Master =>
-+                "CL" when access >= EAccess.Master =>
+-                "CL" when Config.EULA && access >= EBotUserAccess.Master =>
++                "CL" when access >= EBotUserAccess.Master =>
                      Curator.Command.ResponseGetFollowingCurators(bot),
  
                  "UNFOLLOWALLCURASOR" or
                  "UNFOLLOWALLCURASORS" or
--                "UFACU" when Config.EULA && access >= EAccess.Master =>
-+                "UFACU" when access >= EAccess.Master =>
+-                "UFACU" when Config.EULA && access >= EBotUserAccess.Master =>
++                "UFACU" when access >= EBotUserAccess.Master =>
                      Curator.Command.ResponseUnFollowAllCurators(bot),
  
                  //Explorer
-@@ -400,7 +386,7 @@ internal sealed class ASFEnhance : IASF, IBotCommand2, IBotFriendRequest, IBotMo
+@@ -399,7 +385,7 @@ internal sealed class ASFEnhance : IASF, IBotCommand, IBotFriendRequest, IBotMod
  
                  //Group
                  "GROUPLIST" or
--                "GL" when Config.EULA && access >= EAccess.FamilySharing =>
-+                "GL" when access >= EAccess.FamilySharing =>
+-                "GL" when Config.EULA && access >= EBotUserAccess.FamilySharing =>
++                "GL" when access >= EBotUserAccess.FamilySharing =>
                      Group.Command.ResponseGroupList(bot),
  
                  //Other
-@@ -508,19 +494,6 @@ internal sealed class ASFEnhance : IASF, IBotCommand2, IBotFriendRequest, IBotMo
-                 //DevFuture
-                 "COOKIES" when Config.DevFeature && access >= EAccess.Owner =>
-                     Task.FromResult(DevFeature.Command.ResponseGetCookies(bot)),
--                "ACCESSTOKEN" when Config.DevFeature && access >= EAccess.Owner =>
--                    DevFeature.Command.ResponseGetAccessToken(bot),
--
+@@ -510,13 +496,6 @@ internal sealed class ASFEnhance : IASF, IBotCommand, IBotFriendRequest, IBotMod
+                 "ACCESSTOKEN" when Config.DevFeature && access >= EBotUserAccess.Owner =>
+                     DevFeature.Command.ResponseGetAccessToken(bot),
+ 
 -                //Limited Tips
 -                "CURATORLIST" or
 -                "CL" or
 -                "GROUPLIST" or
--                "GL" when access >= EAccess.Master =>
+-                "GL" when access >= EBotUserAccess.Master =>
 -                    Task.FromResult(Other.Command.ResponseEulaCmdUnavilable()),
 -
--                "COOKIES" or
--                "ACCESSTOKEN" when access >= EAccess.Owner =>
--                    Task.FromResult(Other.Command.ResponseDevFeatureUnavilable()),
- 
-                 _ => null,
-             },
-@@ -824,26 +797,26 @@ internal sealed class ASFEnhance : IASF, IBotCommand2, IBotFriendRequest, IBotMo
+                 "COOKIES" or
+                 "ACCESSTOKEN" when access >= EBotUserAccess.Owner =>
+                     Task.FromResult(Other.Command.ResponseDevFeatureUnavilable()),
+@@ -823,26 +802,26 @@ internal sealed class ASFEnhance : IASF, IBotCommand, IBotFriendRequest, IBotMod
  
                  //Curator
                  "CURATORLIST" or
--                "CL" when Config.EULA && access >= EAccess.Master =>
-+                "CL" when access >= EAccess.Master =>
+-                "CL" when Config.EULA && access >= EBotUserAccess.Master =>
++                "CL" when access >= EBotUserAccess.Master =>
                      Curator.Command.ResponseGetFollowingCurators(Utilities.GetArgsAsText(args, 1, ",")),
  
                  "FOLLOWCURATOR" or
--                "FCU" when Config.EULA && argLength > 2 && access >= EAccess.Master =>
-+                "FCU" when argLength > 2 && access >= EAccess.Master =>
+-                "FCU" when Config.EULA && argLength > 2 && access >= EBotUserAccess.Master =>
++                "FCU" when argLength > 2 && access >= EBotUserAccess.Master =>
                      Curator.Command.ResponseFollowCurator(args[1], Utilities.GetArgsAsText(args, 2, ","), true),
                  "FOLLOWCURATOR" or
--                "FCU" when Config.EULA && access >= EAccess.Master =>
-+                "FCU" when access >= EAccess.Master =>
+-                "FCU" when Config.EULA && access >= EBotUserAccess.Master =>
++                "FCU" when access >= EBotUserAccess.Master =>
                      Curator.Command.ResponseFollowCurator(bot, args[1], true),
  
                  "UNFOLLOWALLCURASOR" or
                  "UNFOLLOWALLCURASORS" or
--                "UFACU" when Config.EULA && access >= EAccess.Master =>
-+                "UFACU" when access >= EAccess.Master =>
+-                "UFACU" when Config.EULA && access >= EBotUserAccess.Master =>
++                "UFACU" when access >= EBotUserAccess.Master =>
                      Curator.Command.ResponseUnFollowAllCurators(Utilities.GetArgsAsText(args, 1, ",")),
  
                  "UNFOLLOWCURATOR" or
--                "UFCU" when Config.EULA && argLength > 2 && access >= EAccess.Master =>
-+                "UFCU" when argLength > 2 && access >= EAccess.Master =>
+-                "UFCU" when Config.EULA && argLength > 2 && access >= EBotUserAccess.Master =>
++                "UFCU" when argLength > 2 && access >= EBotUserAccess.Master =>
                      Curator.Command.ResponseFollowCurator(args[1], Utilities.GetArgsAsText(args, 2, ","), false),
                  "UNFOLLOWCURATOR" or
--                "UFCU" when Config.EULA && access >= EAccess.Master =>
-+                "UFCU" when access >= EAccess.Master =>
+-                "UFCU" when Config.EULA && access >= EBotUserAccess.Master =>
++                "UFCU" when access >= EBotUserAccess.Master =>
                      Curator.Command.ResponseFollowCurator(bot, args[1], false),
  
                  //Explorer
-@@ -919,21 +892,21 @@ internal sealed class ASFEnhance : IASF, IBotCommand2, IBotFriendRequest, IBotMo
+@@ -918,21 +897,21 @@ internal sealed class ASFEnhance : IASF, IBotCommand, IBotFriendRequest, IBotMod
  
                  //Group
                  "GROUPLIST" or
--                "GL" when Config.EULA && access >= EAccess.FamilySharing =>
-+                "GL" when access >= EAccess.FamilySharing =>
+-                "GL" when Config.EULA && access >= EBotUserAccess.FamilySharing =>
++                "GL" when access >= EBotUserAccess.FamilySharing =>
                      Group.Command.ResponseGroupList(Utilities.GetArgsAsText(args, 1, ",")),
  
                  "JOINGROUP" or
--                "JG" when Config.EULA && argLength > 2 && access >= EAccess.Master =>
-+                "JG" when argLength > 2 && access >= EAccess.Master =>
+-                "JG" when Config.EULA && argLength > 2 && access >= EBotUserAccess.Master =>
++                "JG" when argLength > 2 && access >= EBotUserAccess.Master =>
                      Group.Command.ResponseJoinGroup(args[1], Utilities.GetArgsAsText(args, 2, ",")),
                  "JOINGROUP" or
--                "JG" when Config.EULA && access >= EAccess.Master =>
-+                "JG" when access >= EAccess.Master =>
+-                "JG" when Config.EULA && access >= EBotUserAccess.Master =>
++                "JG" when access >= EBotUserAccess.Master =>
                      Group.Command.ResponseJoinGroup(bot, args[1]),
  
                  "LEAVEGROUP" or
--                "LG" when Config.EULA && argLength > 2 && access >= EAccess.Master =>
-+                "LG" when argLength > 2 && access >= EAccess.Master =>
+-                "LG" when Config.EULA && argLength > 2 && access >= EBotUserAccess.Master =>
++                "LG" when argLength > 2 && access >= EBotUserAccess.Master =>
                      Group.Command.ResponseLeaveGroup(args[1], Utilities.GetArgsAsText(args, 2, ",")),
                  "LEAVEGROUP" or
--                "LG" when Config.EULA && access >= EAccess.Master =>
-+                "LG" when access >= EAccess.Master =>
+-                "LG" when Config.EULA && access >= EBotUserAccess.Master =>
++                "LG" when access >= EBotUserAccess.Master =>
                      Group.Command.ResponseLeaveGroup(bot, args[1]),
  
                  //Other
-@@ -1114,24 +1087,24 @@ internal sealed class ASFEnhance : IASF, IBotCommand2, IBotFriendRequest, IBotMo
+@@ -1113,24 +1092,24 @@ internal sealed class ASFEnhance : IASF, IBotCommand, IBotFriendRequest, IBotMod
                      Store.Command.ResponseGetAppsDetail(bot, args[1]),
  
                  "RECOMMENT" or
--                "REC" when Config.EULA && argLength > 2 && access >= EAccess.Master =>
-+                "REC" when argLength > 2 && access >= EAccess.Master =>
+-                "REC" when Config.EULA && argLength > 2 && access >= EBotUserAccess.Master =>
++                "REC" when argLength > 2 && access >= EBotUserAccess.Master =>
                      Store.Command.ResponseGetReview(args[1], Utilities.GetArgsAsText(args, 2, ",")),
                  "RECOMMENT" or
--                "REC" when Config.EULA && access >= EAccess.Master =>
-+                "REC" when access >= EAccess.Master =>
+-                "REC" when Config.EULA && access >= EBotUserAccess.Master =>
++                "REC" when access >= EBotUserAccess.Master =>
                      Store.Command.ResponseGetReview(bot, args[1]),
  
                  "DELETERECOMMENT" or
--                "DREC" when Config.EULA && argLength > 2 && access >= EAccess.Master =>
-+                "DREC" when argLength > 2 && access >= EAccess.Master =>
+-                "DREC" when Config.EULA && argLength > 2 && access >= EBotUserAccess.Master =>
++                "DREC" when argLength > 2 && access >= EBotUserAccess.Master =>
                      Store.Command.ResponseDeleteReview(args[1], Utilities.GetArgsAsText(args, 2, ",")),
                  "DELETERECOMMENT" or
--                "DREC" when Config.EULA && access >= EAccess.Master =>
-+                "DREC" when access >= EAccess.Master =>
+-                "DREC" when Config.EULA && access >= EBotUserAccess.Master =>
++                "DREC" when access >= EBotUserAccess.Master =>
                      Store.Command.ResponseDeleteReview(bot, args[1]),
  
                  "PUBLISHRECOMMENT" or
--                "PREC" when Config.EULA && argLength > 3 && access >= EAccess.Master =>
-+                "PREC" when argLength > 3 && access >= EAccess.Master =>
+-                "PREC" when Config.EULA && argLength > 3 && access >= EBotUserAccess.Master =>
++                "PREC" when argLength > 3 && access >= EBotUserAccess.Master =>
                      Store.Command.ResponsePublishReview(args[1], args[2], Utilities.GetArgsAsText(message, 3)),
                  "PUBLISHRECOMMENT" or
--                "PREC" when Config.EULA && argLength == 3 && access >= EAccess.Master =>
-+                "PREC" when argLength == 3 && access >= EAccess.Master =>
+-                "PREC" when Config.EULA && argLength == 3 && access >= EBotUserAccess.Master =>
++                "PREC" when argLength == 3 && access >= EBotUserAccess.Master =>
                      Store.Command.ResponsePublishReview(bot, args[1], args[2]),
  
                  "REQUESTACCESS" or
-@@ -1322,27 +1295,6 @@ internal sealed class ASFEnhance : IASF, IBotCommand2, IBotFriendRequest, IBotMo
-                 //DevFuture
-                 "COOKIES" when Config.DevFeature && access >= EAccess.Owner =>
-                     DevFeature.Command.ResponseGetCookies(Utilities.GetArgsAsText(args, 1, ",")),
--                "ACCESSTOKEN" when Config.DevFeature && access >= EAccess.Owner =>
--                    DevFeature.Command.ResponseGetAccessToken(Utilities.GetArgsAsText(args, 1, ",")),
--
+@@ -1324,25 +1303,6 @@ internal sealed class ASFEnhance : IASF, IBotCommand, IBotFriendRequest, IBotMod
+                 "ACCESSTOKEN" when Config.DevFeature && access >= EBotUserAccess.Owner =>
+                     DevFeature.Command.ResponseGetAccessToken(Utilities.GetArgsAsText(args, 1, ",")),
+ 
 -                //Limited Tips
 -                "FOLLOWCURATOR" or
 -                "FCU" or
@@ -208,11 +199,12 @@ index 60f91f9..8dfb239 100644
 -                "DELETERECOMMENT" or
 -                "DREC" or
 -                "PUBLISHRECOMMEND" or
--                "PREC" when !Config.EULA && argLength >= 1 && access >= EAccess.Master =>
+-                "PREC" when !Config.EULA && argLength >= 1 && access >= EBotUserAccess.Master =>
 -                    Task.FromResult(Other.Command.ResponseEulaCmdUnavilable()),
- 
+-
                  "COOKIES" or
-                 "ACCESSTOKEN" when Config.DevFeature && access >= EAccess.Owner =>
+                 "ACCESSTOKEN" when Config.DevFeature && access >= EBotUserAccess.Owner =>
+                     Task.FromResult(Other.Command.ResponseDevFeatureUnavilable()),
 diff --git a/ASFEnhance/Data/Plugin/PluginConfig.cs b/ASFEnhance/Data/Plugin/PluginConfig.cs
 index b18a11f..8586c2e 100644
 --- a/ASFEnhance/Data/Plugin/PluginConfig.cs
@@ -614,7 +606,7 @@ index f950c1a..a2fc235 100644
      <value>Enable email notifications</value>
    </data>
 diff --git a/ASFEnhance/Other/Command.cs b/ASFEnhance/Other/Command.cs
-index ddc75e8..7ec685a 100644
+index f8b359b..3102d2e 100644
 --- a/ASFEnhance/Other/Command.cs
 +++ b/ASFEnhance/Other/Command.cs
 @@ -156,15 +156,6 @@ internal static class Command
@@ -634,10 +626,10 @@ index ddc75e8..7ec685a 100644
      /// 可用时显示命令提示
      /// </summary>
 diff --git a/ASFEnhance/Utils.cs b/ASFEnhance/Utils.cs
-index 0ef560a..8f22510 100644
+index fa1e253..94c0736 100644
 --- a/ASFEnhance/Utils.cs
 +++ b/ASFEnhance/Utils.cs
-@@ -482,33 +482,6 @@ public static class Utils
+@@ -481,33 +481,6 @@ public static class Utils
          };
      }
  
